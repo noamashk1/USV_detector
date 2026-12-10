@@ -707,16 +707,10 @@ def draw_zones(frame: np.ndarray, zones: list[RoiZone], active: dict[str, bool],
 
 
 def open_camera(config: MazeConfig) -> cv2.VideoCapture:
-    """Open camera 0 first (same as Pi 5). Only if that fails, try 1-4."""
-    cap = None
-    for index in range(5):
-        cap = cv2.VideoCapture(index)
-        if cap.isOpened():
-            cap.set(cv2.CAP_PROP_FRAME_WIDTH, config.frame_width)
-            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, config.frame_height)
-            return cap
-        cap.release()
-    return cap if cap is not None else cv2.VideoCapture()
+    cap = cv2.VideoCapture(0)
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, config.frame_width)
+    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, config.frame_height)
+    return cap
 
 
 def run_monitoring(cap: cv2.VideoCapture, config: MazeConfig, first_frame: np.ndarray) -> None:
@@ -877,7 +871,7 @@ def run_monitoring(cap: cv2.VideoCapture, config: MazeConfig, first_frame: np.nd
 
 
 def main() -> None:
-    cap = open_camera(MazeConfig())
+    cap = cv2.VideoCapture(0)
     if not cap.isOpened():
         root = tk.Tk(); root.withdraw(); messagebox.showerror("Camera", "Could not open camera"); root.destroy(); return
     ok, first_frame = cap.read()
