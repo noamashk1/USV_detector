@@ -36,6 +36,30 @@ if txt_path == "Z:\\Shared\\Noam\\results\\asd_juv_30_06_2026\\asd_juv__30_2026.
     df = df[df.iloc[:, 0] <= "2026-07-16"]
     print("Unique dates after filtering:", df.iloc[:, 0].unique())
 
+if txt_path == "Z:\\Shared\\Noam\\results\\asd_juv_04_08_2026\\asd_juv_04_08_2026.txt":
+    num_trials_before_filter = len(df)
+    print("Unique dates before filtering:", df["date"].unique())
+    # בקובץ התאריך והשעה הם שתי עמודות נפרדות (date, start time) כי הפסיק הוא מפריד CSV.
+    # לכן חייבים לחבר אותן לפני ההשוואה ל-7 בבוקר של 24.8.26.
+    trial_datetime = pd.to_datetime(df["date"].astype(str) + " " + df["time"].astype(str))
+    cutoff = pd.Timestamp("2026-08-24 07:00:00")
+    df = df[trial_datetime <= cutoff]
+    num_trials_after_filter = len(df)
+    num_removed = num_trials_before_filter - num_trials_after_filter
+    print("Unique dates after filtering:", df["date"].unique())
+    print(f"Number of trials removed by this filter: {num_removed}")
+
+    # Filter out "tone_association" trials between August 16 and 18, 2026 (inclusive)
+    mask = (
+        (df['levelname'] == 'tone_association') &
+        (pd.to_datetime(df['date']) >= pd.Timestamp("2026-08-16")) &
+        (pd.to_datetime(df['date']) <= pd.Timestamp("2026-08-18"))
+    )
+    num_trials_to_remove = mask.sum()
+    df = df[~mask]
+    print(f"Number of 'tone_association' trials removed between 16-18 August 2026: {num_trials_to_remove}")
+
+
 # Print unique mouse names after filtering
 print("Unique mouse names after filter:", df["mouse_name"].unique())
 
